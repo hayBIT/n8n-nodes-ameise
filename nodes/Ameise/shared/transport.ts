@@ -5,9 +5,8 @@ import type {
 	IHttpRequestMethods,
 	IHttpRequestOptions,
 	ILoadOptionsFunctions,
-	JsonObject,
 } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { toNodeApiError } from './apiError';
 import { type AmeiseApiName, DEFAULT_BASE_URLS } from './constants';
 
 type Context = IExecuteFunctions | ILoadOptionsFunctions;
@@ -93,6 +92,6 @@ export async function ameiseApiRequest(
 			credentialType === CREDENTIAL_TYPES.oAuth2 ? OAUTH2_RETRY_OPTIONS : undefined,
 		);
 	} catch (error) {
-		throw new NodeApiError(this.getNode(), error as JsonObject);
+		throw toNodeApiError(this.getNode(), error);
 	}
 }

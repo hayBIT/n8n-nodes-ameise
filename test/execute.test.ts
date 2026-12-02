@@ -53,6 +53,44 @@ describe('request building', () => {
 		expect(request.body).toEqual({ title: null, lastname: 'Doe' });
 	});
 
+	it('only sends the name fields of a new customer that are set', () => {
+		const { operation: create } = operation('stocks', 'stocksCustomer', 'create');
+		const person = buildRequest.call(
+			createContext({
+				salutationId: '1',
+				lastname: 'Muster',
+				companyName: '',
+				country: 'de',
+				additionalFields: {},
+			}).context,
+			create,
+			0,
+		);
+		expect(person.body).toEqual({ salutationId: '1', lastname: 'Muster', country: 'de' });
+
+		const company = buildRequest.call(
+			createContext({
+				salutationId: '7',
+				lastname: '',
+				companyName: 'Muster GmbH',
+				country: 'de',
+				additionalFields: {},
+			}).context,
+			create,
+			0,
+		);
+		expect(company.body).toEqual({ salutationId: '7', companyName: 'Muster GmbH', country: 'de' });
+	});
+
+	it('shows last name for personal and company name for company customers', () => {
+		const { operation: create } = operation('stocks', 'stocksCustomer', 'create');
+		const property = (name: string) =>
+			create.fields?.find((field) => field.property.name === name)?.property;
+		expect(property('lastname')?.displayOptions).toEqual({ hide: { salutationId: ['7'] } });
+		expect(property('companyName')?.displayOptions).toEqual({ show: { salutationId: ['7'] } });
+		expect(property('companyName')?.required).toBe(true);
+	});
+
 	it('sends the contract bank account only for direct debit', async () => {
 		const { resource, operation: update } = operation(
 			'stocks',
