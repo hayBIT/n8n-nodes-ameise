@@ -42,7 +42,10 @@ export function legalFormOption(name = 'legalForm'): INodeProperties {
 	};
 }
 
-export const salutationDescription = 'The salutation with ID 7 marks a company customer';
+/** Salutation ID of company customers (Firma) */
+export const COMPANY_SALUTATION_ID = '7';
+
+export const salutationDescription = `The salutation with ID ${COMPANY_SALUTATION_ID} marks a company customer`;
 
 export function salutationOption(name: string, required = false): INodeProperties {
 	return {

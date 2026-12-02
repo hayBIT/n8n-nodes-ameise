@@ -12,6 +12,7 @@ import {
 import type { AmeiseResource, FieldTransform } from '../../shared/types';
 import {
 	brokerId,
+	COMPANY_SALUTATION_ID,
 	customerId,
 	dateHint,
 	legalFormOption,
@@ -105,26 +106,25 @@ export const stocksCustomer: AmeiseResource = {
 			path: '/v1/customers',
 			fields: [
 				bodyField({ ...salutationOption('salutationId', true), hint: salutationDescription }),
-				bodyField(
-					{
-						displayName: 'Last Name',
-						name: 'lastname',
-						type: 'string',
-						default: '',
-						description: 'Required for personal customers',
-					},
-					{ sendEmpty: true },
-				),
-				bodyField(
-					{
-						displayName: 'Company Name',
-						name: 'companyName',
-						type: 'string',
-						default: '',
-						description: 'Required for company customers (salutation 7)',
-					},
-					{ sendEmpty: true },
-				),
+				// Empty values are not sent: the API rejects "" (minimum length) but accepts a missing field
+				bodyField({
+					displayName: 'Last Name',
+					name: 'lastname',
+					type: 'string',
+					required: true,
+					default: '',
+					description: 'Last name of a personal customer',
+					displayOptions: { hide: { salutationId: [COMPANY_SALUTATION_ID] } },
+				}),
+				bodyField({
+					displayName: 'Company Name',
+					name: 'companyName',
+					type: 'string',
+					required: true,
+					default: '',
+					description: 'Name of a company customer',
+					displayOptions: { show: { salutationId: [COMPANY_SALUTATION_ID] } },
+				}),
 				bodyField({ ...nationOption('country', 'Country', true), default: 'de' }),
 				additionalFields([
 					stringOption('birthdate', 'Birthdate', dateHint),

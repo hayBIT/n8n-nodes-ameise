@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Stocks, Customer „Create“: „Last Name“ und „Company Name“ werden nicht mehr leer gesendet. Bisher ging bei Privatkunden immer `"companyName": ""` mit, was die API mit `422` ablehnte. „Company Name“ wird nur bei Anrede 7 (Firmenkunde) angezeigt und ist dort Pflicht, „Last Name“ nur bei allen anderen Anreden.
+- Fehlermeldungen der APIs bleiben erhalten: Meldung und Feld aus dem Response-Body (z. B. `stateId: This state isn't allowed for new contract.`) stehen jetzt in der Fehlermeldung des Nodes, der vollständige Body in der Beschreibung.
+
 ## 0.2.0
 
 Stocks an die aktualisierte OpenAPI-Spezifikation angepasst:
