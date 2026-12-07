@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
 import {
 	additionalFields,
 	bodyField,
@@ -65,6 +66,27 @@ const logModules = [
 	'tags',
 ];
 
+/** Basic data of a customer, shared by Update (PATCH) and Replace Basic Data (PUT) */
+const basicDataOptions: INodeProperties[] = [
+	stringOption('birthdate', 'Birthdate', `Personal customers only. ${dateHint}.`),
+	stringOption('companyName', 'Company Name', 'Company customers only'),
+	stringOption('contactPerson', 'Contact Person', 'Company customers only'),
+	stringOption('firstname', 'First Name', 'Personal customers only'),
+	stringOption('foundDate', 'Found Date', `Company customers only. ${dateHint}.`),
+	booleanOption(
+		'informally',
+		'Informal Address',
+		'Whether the customer is addressed informally ("Du")',
+	),
+	stringOption('lastname', 'Last Name', 'Personal customers only'),
+	legalFormOption(),
+	nationOption('nationality', 'Nationality', false),
+	stringOption('occupation', 'Occupation', 'Personal customers only'),
+	stringOption('operationMode', 'Operation Mode', 'Company customers only, e.g. B2B'),
+	stringOption('specialization', 'Specialization'),
+	stringOption('title', 'Title', 'Personal customers only, e.g. Dr.'),
+];
+
 export const stocksCustomer: AmeiseResource = {
 	api: 'stocks',
 	value: 'stocksCustomer',
@@ -94,7 +116,18 @@ export const stocksCustomer: AmeiseResource = {
 			action: 'Get the tags of a customer',
 			description: 'Retrieve the tags assigned to a customer',
 			method: 'GET',
-			path: '/customer/tags/{customerId}',
+			path: '/v1/customers/{customerId}/tags',
+			fields: [customerId],
+			itemsKey: 'tags',
+			wrapPrimitivesAs: 'tag',
+		},
+		{
+			value: 'getFormality',
+			name: 'Get Formality',
+			action: 'Get whether a customer is addressed informally',
+			description: 'Retrieve whether a customer is addressed informally ("Du")',
+			method: 'GET',
+			path: '/v1/customers/{customerId}/formality',
 			fields: [customerId],
 		},
 		{
@@ -265,36 +298,37 @@ export const stocksCustomer: AmeiseResource = {
 			],
 		},
 		{
-			value: 'update',
-			name: 'Update',
-			action: 'Update a customer',
+			value: 'replace',
+			name: 'Replace Basic Data',
+			action: 'Replace the basic data of a customer',
 			description:
-				'Update the basic data of a customer. Personal and company customers accept different fields.',
+				'Send the complete basic data of a customer including the salutation. Use Update to change single fields.',
 			method: 'PUT',
 			path: '/v1/customers/{customerId}',
 			fields: [
 				customerId,
-				updateFields([
-					stringOption('birthdate', 'Birthdate', `Personal customers only. ${dateHint}.`),
-					stringOption('companyName', 'Company Name', 'Company customers only'),
-					stringOption('contactPerson', 'Contact Person', 'Company customers only'),
-					stringOption('firstname', 'First Name', 'Personal customers only'),
-					stringOption('foundDate', 'Found Date', `Company customers only. ${dateHint}.`),
-					booleanOption(
-						'informally',
-						'Informal Address',
-						'Whether the customer is addressed informally ("Du")',
-					),
-					stringOption('lastname', 'Last Name', 'Personal customers only'),
-					legalFormOption(),
-					nationOption('nationality', 'Nationality'),
-					stringOption('occupation', 'Occupation', 'Personal customers only'),
-					stringOption('operationMode', 'Operation Mode', 'Company customers only, e.g. B2B'),
-					salutationOption('salutationId'),
-					stringOption('specialization', 'Specialization'),
-					stringOption('title', 'Title', 'Personal customers only, e.g. Dr.'),
-				]),
+				additionalFields([salutationOption('salutationId'), ...basicDataOptions]),
 			],
+		},
+		{
+			value: 'update',
+			name: 'Update',
+			action: 'Update a customer',
+			description:
+				'Update single fields of the basic data of a customer. Fields of the other customer type are ignored.',
+			method: 'PATCH',
+			path: '/v1/customers/{customerId}',
+			fields: [customerId, updateFields(basicDataOptions)],
+			async preSend(itemIndex, request) {
+				// Older workflows may still hold the salutation, which PATCH does not accept
+				if (request.body.salutationId !== undefined) {
+					throw new NodeOperationError(
+						this.getNode(),
+						'The salutation cannot be changed with "Update", use "Replace Basic Data" instead',
+						{ itemIndex },
+					);
+				}
+			},
 		},
 		{
 			value: 'updateBlockType',

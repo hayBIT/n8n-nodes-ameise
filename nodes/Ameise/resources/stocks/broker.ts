@@ -51,11 +51,12 @@ const brokerExtraOperations: AmeiseOperation[] = [
 		value: 'getNames',
 		name: 'Get Names',
 		action: 'Get broker names',
-		description: 'Retrieve the names of a set of brokers',
-		method: 'POST',
-		path: '/brokers/names',
+		description:
+			'Retrieve the names of a set of brokers of your client (client broker employees only)',
+		method: 'GET',
+		path: '/v1/brokers/names',
 		fields: [
-			bodyField(
+			queryField(
 				{
 					displayName: 'Broker IDs',
 					name: 'brokerIds',
@@ -67,6 +68,17 @@ const brokerExtraOperations: AmeiseOperation[] = [
 				{ transform: 'commaList' },
 			),
 		],
+	},
+	{
+		value: 'getTags',
+		name: 'Get Tags',
+		action: 'Get the tags of a broker',
+		description: 'Retrieve the tags set on a broker',
+		method: 'GET',
+		path: '/v1/brokers/{brokerId}/tags',
+		fields: [brokerId],
+		itemsKey: 'tags',
+		wrapPrimitivesAs: 'tag',
 	},
 	{
 		value: 'getParentIds',
@@ -147,7 +159,17 @@ const employeeExtraOperations: AmeiseOperation[] = [
 		method: 'GET',
 		path: '/brokers/employees/{brokerId}',
 		pagination: { maxPageSize: STOCKS_MAX_PAGE_SIZE },
-		fields: [brokerId, filters([stringOption('search', 'Search')])],
+		fields: [
+			brokerId,
+			filters([
+				booleanOption(
+					'onlyActive',
+					'Only Active',
+					'Whether to leave out blocked and deleted employees and employees without login data',
+				),
+				stringOption('search', 'Search'),
+			]),
+		],
 	},
 	{
 		value: 'getSpecialRoles',
@@ -190,9 +212,10 @@ const employeeExtraOperations: AmeiseOperation[] = [
 		value: 'setSupporter',
 		name: 'Set Customer Supporter Role',
 		action: 'Set the customer supporter role',
-		description: 'Assign the customer supporter role to an employee',
+		description:
+			'Make an employee the customer supporter of its broker, replacing the current one (supporter brokers only)',
 		method: 'PUT',
-		path: '/brokers/employee/set-supporter/{employeeId}',
+		path: '/v1/employees/{employeeId}/supporter',
 		fields: [employeeId],
 	},
 	imageUploadOperation(
@@ -341,6 +364,59 @@ export const stocksBroker: AmeiseResource = {
 	description: 'Brokers (Vermittler) and their profile data',
 	operations: [
 		...brokerExtraOperations,
+		{
+			value: 'create',
+			name: 'Create Main Broker',
+			action: 'Create a main broker',
+			description:
+				'Create a main broker (Hauptvermittler) in your client (client broker employees only)',
+			method: 'POST',
+			path: '/v1/brokers',
+			fields: [
+				bodyField({
+					displayName: 'Name',
+					name: 'name',
+					type: 'string',
+					required: true,
+					default: '',
+				}),
+				bodyField({
+					displayName: 'Phone',
+					name: 'phone',
+					type: 'string',
+					required: true,
+					default: '',
+				}),
+				bodyField({
+					displayName: 'Email',
+					name: 'email',
+					type: 'string',
+					placeholder: 'name@email.com',
+					required: true,
+					default: '',
+				}),
+				bodyField({
+					displayName: 'Registration Number',
+					name: 'registrationNumber',
+					type: 'string',
+					required: true,
+					default: '',
+					description:
+						'Registriernummer (DE, e.g. D-ABCD-EFGHI-12) or GISA-Zahl (AT, up to 8 digits)',
+				}),
+				additionalFields([
+					{
+						displayName: 'Legal Form (Firmierung)',
+						name: 'legalForm',
+						type: 'number',
+						typeOptions: { minValue: 1, maxValue: 13 },
+						default: 1,
+						description:
+							'ID of the legal form, 1 = Einzelunternehmer. Austria does not allow 3 and 12 and adds 13.',
+					},
+				]),
+			],
+		},
 		{
 			value: 'createSubBroker',
 			name: 'Create Sub-Broker',
@@ -824,6 +900,13 @@ export const stocksCompany: AmeiseResource = {
 					required: true,
 					default: '',
 				}),
+				filters([
+					booleanOption(
+						'appendCommonAgencies',
+						'Append Common Agencies',
+						'Whether to return the common agencies after the sub-agencies found (not for multi tied agents)',
+					),
+				]),
 			],
 		},
 		{

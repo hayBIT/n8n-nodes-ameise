@@ -300,3 +300,76 @@ describe('execution', () => {
 		expect(deleted[0].json).toEqual({ success: true });
 	});
 });
+
+describe('Stocks API update of December 2026', () => {
+	const credentials = { stocksBaseUrl: 'https://stocks.example.com/api' };
+
+	it('reads broker names with a GET and the IDs as query list', () => {
+		const { operation: getNames } = operation('stocks', 'stocksBroker', 'getNames');
+		const request = buildRequest.call(createContext({ brokerIds: 'B1, B2' }).context, getNames, 0);
+		expect(request.method).toBe('GET');
+		expect(request.path).toBe('/v1/brokers/names');
+		expect(request.qs).toEqual({ brokerIds: ['B1', 'B2'] });
+		expect(request.body).toEqual({});
+	});
+
+	it('returns customer and broker tags as one item per tag', async () => {
+		for (const [resource, params, url] of [
+			['stocksCustomer', { customerId: '5' }, '/v1/customers/5/tags'],
+			['stocksBroker', { brokerId: 'B1' }, '/v1/brokers/B1/tags'],
+		] as const) {
+			const found = operation('stocks', resource, 'getTags');
+			const { context, requests } = createContext(
+				params,
+				() => ({ tags: ['kfz', 'vip'] }),
+				credentials,
+			);
+			const result = await executeOperation.call(context, found.resource, found.operation, 0);
+			expect(requests[0].url).toBe(`https://stocks.example.com/api${url}`);
+			expect(result.map((item) => item.json)).toEqual([{ tag: 'kfz' }, { tag: 'vip' }]);
+		}
+	});
+
+	it('updates single customer fields with PATCH and rejects a salutation', async () => {
+		const found = operation('stocks', 'stocksCustomer', 'update');
+		const { context, requests } = createContext(
+			{ customerId: '5', updateFields: { occupation: '', informally: true } },
+			() => '',
+			credentials,
+		);
+		await executeOperation.call(context, found.resource, found.operation, 0);
+		expect(requests[0].method).toBe('PATCH');
+		expect(requests[0].body).toEqual({ occupation: null, informally: true });
+
+		const withSalutation = createContext(
+			{ customerId: '5', updateFields: { salutationId: '7' } },
+			() => '',
+			credentials,
+		);
+		await expect(
+			executeOperation.call(withSalutation.context, found.resource, found.operation, 0),
+		).rejects.toThrow('Replace Basic Data');
+		expect(withSalutation.requests).toHaveLength(0);
+	});
+
+	it('replaces the customer basic data with PUT including the salutation', () => {
+		const { operation: replace } = operation('stocks', 'stocksCustomer', 'replace');
+		const request = buildRequest.call(
+			createContext({
+				customerId: '5',
+				additionalFields: { salutationId: '7', companyName: 'Muster GmbH' },
+			}).context,
+			replace,
+			0,
+		);
+		expect(request.method).toBe('PUT');
+		expect(request.body).toEqual({ salutationId: '7', companyName: 'Muster GmbH' });
+	});
+
+	it('sets an employee as customer supporter via the v1 endpoint', () => {
+		const { operation: setSupporter } = operation('stocks', 'stocksEmployee', 'setSupporter');
+		const request = buildRequest.call(createContext({ employeeId: 'E1' }).context, setSupporter, 0);
+		expect(request.method).toBe('PUT');
+		expect(request.path).toBe('/v1/employees/E1/supporter');
+	});
+});
