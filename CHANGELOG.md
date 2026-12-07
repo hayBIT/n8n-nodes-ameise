@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+Stocks an die aktualisierte OpenAPI-Spezifikation (Dezember 2026) angepasst:
+
+- Neu: Broker „Create Main Broker“ (`POST /api/v1/brokers`, nur für Mitarbeiter des Mandanten-Vermittlers) und „Get Tags“ (`GET /api/v1/brokers/{brokerId}/tags`)
+- Neu: Customer „Get Formality“ (`GET /api/v1/customers/{customerId}/formality`) und „Replace Basic Data“ (`PUT /api/v1/customers/{customerId}`, Stammdaten inklusive Anrede)
+- Neu: Filter „Only Active“ bei Broker Employee „Get Many for Broker“ und „Append Common Agencies“ bei Company „Get Valid Agencies“
+- **Geändert:** Customer „Update“ nutzt jetzt `PATCH /api/v1/customers/{customerId}` und ändert nur die gewählten Felder. Die Anrede lässt sich dort nicht mehr ändern; dafür gibt es „Replace Basic Data“. Workflows, die bei „Update“ eine Anrede setzen, brechen mit einem Hinweis ab.
+- Auf v1-Endpunkte umgestellt, da die alten deprecated sind:
+  - Broker „Get Names“ → `GET /api/v1/brokers/names` (Ausgabe unverändert; laut API nur noch für Mitarbeiter des Mandanten-Vermittlers, andere IDs werden übersprungen)
+  - Customer „Get Tags“ → `GET /api/v1/customers/{customerId}/tags` (Ausgabe unverändert, ein Item je Tag)
+  - Broker Employee „Set Customer Supporter Role“ → `PUT /api/v1/employees/{employeeId}/supporter`. Die API antwortet jetzt ohne Inhalt, der Node gibt `{ "success": true }` statt der Mitarbeiterdaten zurück.
+
 ## 0.2.1
 
 - Stocks, Customer „Create“: „Last Name“ und „Company Name“ werden nicht mehr leer gesendet. Bisher ging bei Privatkunden immer `"companyName": ""` mit, was die API mit `422` ablehnte. „Company Name“ wird nur bei Anrede 7 (Firmenkunde) angezeigt und ist dort Pflicht, „Last Name“ nur bei allen anderen Anreden.

@@ -1,11 +1,6 @@
 {
 	"source": "stocks.yaml: all non-deprecated operations except those covered by /api/v1",
-	"skipped": [
-		"GET /api/companies",
-		"GET /api/customer/formality/{customerId}",
-		"POST /api/contracts/{customerId}",
-		"PUT /api/customer/main-address/{customerId}"
-	],
+	"skipped": ["GET /api/companies", "POST /api/contracts/{customerId}"],
 	"operations": [
 		"DELETE /brokers/employee/remove-signer/{employeeId}",
 		"DELETE /brokers/employee/remove-supporter/{employeeId}",
@@ -34,10 +29,10 @@
 		"GET /customer/salutations",
 		"GET /customer/state/{customerId}",
 		"GET /customer/tags/all",
-		"GET /customer/tags/{customerId}",
 		"GET /employees",
 		"GET /v1/bafin/{bafinNumber}/agencies/valid",
 		"GET /v1/brokers",
+		"GET /v1/brokers/names",
 		"GET /v1/brokers/{brokerId}",
 		"GET /v1/brokers/{brokerId}/customers",
 		"GET /v1/brokers/{brokerId}/customers/suggested-tags",
@@ -45,6 +40,7 @@
 		"GET /v1/brokers/{brokerId}/legal-ids",
 		"GET /v1/brokers/{brokerId}/status",
 		"GET /v1/brokers/{brokerId}/supporter",
+		"GET /v1/brokers/{brokerId}/tags",
 		"GET /v1/companies",
 		"GET /v1/companies/{companyId}",
 		"GET /v1/companies/{companyId}/agencies/valid",
@@ -63,14 +59,17 @@
 		"GET /v1/customers/{customerId}/additional-addresses",
 		"GET /v1/customers/{customerId}/communications",
 		"GET /v1/customers/{customerId}/contracts/premiums-total",
+		"GET /v1/customers/{customerId}/formality",
 		"GET /v1/customers/{customerId}/logs",
 		"GET /v1/customers/{customerId}/notes",
 		"GET /v1/customers/{customerId}/relations",
+		"GET /v1/customers/{customerId}/tags",
 		"GET /v1/employees/{employeeId}",
 		"PATCH /v1/brokers/{brokerId}/legal-ids",
+		"PATCH /v1/customers/{customerId}",
 		"PATCH /v1/employees/{employeeId}",
-		"POST /brokers/names",
 		"POST /companies/{companyId}/agencies",
+		"POST /v1/brokers",
 		"POST /v1/brokers/{brokerId}/customers/suggested-tags",
 		"POST /v1/brokers/{brokerId}/employees",
 		"POST /v1/brokers/{brokerId}/sub-brokers",
@@ -86,7 +85,6 @@
 		"POST /vda/contracts/{contractId}/notifications",
 		"PUT /brokers/employee/profile-image/{employeeId}",
 		"PUT /brokers/employee/set-signer/{employeeId}",
-		"PUT /brokers/employee/set-supporter/{employeeId}",
 		"PUT /brokers/employee/signature-image/{employeeId}",
 		"PUT /brokers/legitimation-document-template-reset/{brokerId}",
 		"PUT /brokers/legitimation-document-template/{brokerId}",
@@ -113,6 +111,7 @@
 		"PUT /v1/customers/{customerId}/main-address",
 		"PUT /v1/customers/{customerId}/notes/{noteId}",
 		"PUT /v1/customers/{customerId}/state",
-		"PUT /v1/customers/{customerId}/tags"
+		"PUT /v1/customers/{customerId}/tags",
+		"PUT /v1/employees/{employeeId}/supporter"
 	]
 }
