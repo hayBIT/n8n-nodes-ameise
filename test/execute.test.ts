@@ -390,3 +390,23 @@ describe('Panda customer links', () => {
 		expect(result[0].json).toEqual({ success: true });
 	});
 });
+
+describe('Archive ID mapping batch', () => {
+	it('sends both ID lists and returns the mapping result', async () => {
+		const found = operation('archive', 'archiveEntry', 'mapIds');
+		const response = {
+			mappings: [{ archiveApiId: '0b0f6c1e-1111-4222-8333-444455556666', legacyId: 'L1' }],
+			notFound: ['L2'],
+		};
+		const { context, requests } = createContext(
+			{ legacyIds: 'L1, L2', archiveApiIds: '' },
+			() => response,
+			{ archiveBaseUrl: 'https://archive.example.com/api/' },
+		);
+		const result = await executeOperation.call(context, found.resource, found.operation, 0);
+		expect(requests[0].method).toBe('POST');
+		expect(requests[0].url).toBe('https://archive.example.com/api/archive-entries/id-mapping/batch');
+		expect(requests[0].body).toEqual({ legacyIds: ['L1', 'L2'] });
+		expect(result[0].json).toEqual(response);
+	});
+});
