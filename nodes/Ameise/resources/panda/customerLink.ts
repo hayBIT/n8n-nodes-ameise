@@ -1,6 +1,8 @@
 import { bodyField, filters, pathParam, stringOption } from '../../shared/fields';
 import type { AmeiseResource } from '../../shared/types';
 
+const hash = pathParam('hash', 'Hash', 'Hash of the customer link (48 hex characters)');
+
 const linkTypeOptions = [
 	{ name: 'Basic Analysis', value: 'basic_analysis' },
 	{ name: 'Risk', value: 'risk' },
@@ -83,7 +85,7 @@ export const pandaCustomerLink: AmeiseResource = {
 			description: 'Retrieve a customer link by its hash',
 			method: 'GET',
 			path: '/customer-links/{hash}',
-			fields: [pathParam('hash', 'Hash', 'Hash of the customer link (48 hex characters)')],
+			fields: [hash],
 		},
 		{
 			value: 'getAll',
@@ -114,6 +116,16 @@ export const pandaCustomerLink: AmeiseResource = {
 					},
 				]),
 			],
+		},
+		{
+			value: 'takeAnswers',
+			name: 'Take Answers',
+			action: 'Take the answers of a customer link',
+			description:
+				'Take over the answers the customer gave via the link, like the "take answers" button in Panda',
+			method: 'POST',
+			path: '/customer-links/{hash}/take-answers',
+			fields: [hash],
 		},
 	],
 };

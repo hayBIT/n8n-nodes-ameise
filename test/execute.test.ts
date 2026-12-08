@@ -373,3 +373,20 @@ describe('Stocks API update of December 2026', () => {
 		expect(request.path).toBe('/v1/employees/E1/supporter');
 	});
 });
+
+describe('Panda customer links', () => {
+	it('takes over the answers of a customer link', async () => {
+		const found = operation('panda', 'pandaCustomerLink', 'takeAnswers');
+		const hash = 'a'.repeat(48);
+		const { context, requests } = createContext({ hash }, () => '', {
+			pandaBaseUrl: 'https://panda.example.com/public/api/v1',
+		});
+		const result = await executeOperation.call(context, found.resource, found.operation, 0);
+		expect(requests[0].method).toBe('POST');
+		expect(requests[0].url).toBe(
+			`https://panda.example.com/public/api/v1/customer-links/${hash}/take-answers`,
+		);
+		expect(requests[0].body).toBeUndefined();
+		expect(result[0].json).toEqual({ success: true });
+	});
+});
