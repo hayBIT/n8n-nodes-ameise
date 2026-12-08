@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2
+
+Customer Archives an die aktualisierte OpenAPI-Spezifikation angepasst:
+
+- Archive Entry: neue Operation „Map IDs (Batch)“ (`POST /archive-entries/id-mapping/batch`) übersetzt bis zu 100 Legacy-IDs und 100 neue IDs (UUIDs) in einem Aufruf. Die Ausgabe enthält `mappings` (Paare aus `archiveApiId` und `legacyId`) und `notFound` (IDs ohne Zuordnung). Benötigt einen Auto-Employee-Token, sonst antwortet die API mit `403`. Bei mehr als 100 IDs, einer ungültigen UUID oder einer Legacy-ID mit Zeichen außerhalb von Latin-1 meldet die API `422`.
+
 ## 0.3.1
 
 - Panda, Customer Link: neue Operation „Take Answers“ (`POST /customer-links/{hash}/take-answers`) übernimmt die Antworten, die der Kunde über den Link gegeben hat, wie der Button „Antworten übernehmen“ in Panda. Lässt sich das nicht übernehmen (Anfrage bereits versendet oder keine Antworten vorhanden), meldet die API `409` mit dem Grund, den der Node anzeigt.

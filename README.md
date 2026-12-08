@@ -116,7 +116,7 @@ Im Node wählt ihr zuerst die **API**, dann **Resource** und **Operation**.
 
 | Resource | Operations |
 |---|---|
-| Archive Entry | Create (inkl. Datei-Upload aus Binary-Feldern), Get, Get by ID, Get Many (Filter, Return All), Get Latest by Tag, Get Logs, Update, Delete, Send Notification, Map ID |
+| Archive Entry | Create (inkl. Datei-Upload aus Binary-Feldern), Get, Get by ID, Get Many (Filter, Return All), Get Latest by Tag, Get Logs, Update, Delete, Send Notification, Map ID, Map IDs (Batch) |
 | Archive File | Download (als Binary) |
 | Archive Tag | Customer/Contract Tags, Favourite Tags, Latest Entries per Tag |
 

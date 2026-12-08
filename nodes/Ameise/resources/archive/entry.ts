@@ -384,6 +384,38 @@ export const archiveEntry: AmeiseResource = {
 			},
 		},
 		{
+			value: 'mapIds',
+			name: 'Map IDs (Batch)',
+			action: 'Map many archive entry IDs',
+			description:
+				'Translate up to 100 legacy and 100 new (UUID) archive entry IDs in one call (auto-employee token required)',
+			method: 'POST',
+			path: '/archive-entries/id-mapping/batch',
+			fields: [
+				bodyField(
+					{
+						displayName: 'Legacy IDs',
+						name: 'legacyIds',
+						type: 'string',
+						default: '',
+						description:
+							'Comma-separated list of legacy archive entry IDs (max. 100, matched case-sensitive).',
+					},
+					{ transform: 'commaList' },
+				),
+				bodyField(
+					{
+						displayName: 'Archive API IDs',
+						name: 'archiveApiIds',
+						type: 'string',
+						default: '',
+						description: 'Comma-separated list of new archive entry IDs (UUIDs, max. 100).',
+					},
+					{ transform: 'commaList' },
+				),
+			],
+		},
+		{
 			value: 'notify',
 			name: 'Send Notification',
 			action: 'Send a notification for an archive entry',
