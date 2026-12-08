@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Panda, Customer Link: neue Operation „Take Answers“ (`POST /customer-links/{hash}/take-answers`) übernimmt die Antworten, die der Kunde über den Link gegeben hat, wie der Button „Antworten übernehmen“ in Panda. Lässt sich das nicht übernehmen (Anfrage bereits versendet oder keine Antworten vorhanden), meldet die API `409` mit dem Grund, den der Node anzeigt.
+
 ## 0.3.0
 
 Stocks an die aktualisierte OpenAPI-Spezifikation (Dezember 2026) angepasst:

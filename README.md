@@ -125,7 +125,7 @@ Im Node wählt ihr zuerst die **API**, dann **Resource** und **Operation**.
 | Resource | Operations |
 |---|---|
 | Tender | Create, Get, Get Many, Archive, Create Order, Update Cascade Answers |
-| Customer Link | Create, Get, Get Many |
+| Customer Link | Create, Get, Get Many, Take Answers |
 | Customer | Get, Update, Get Insurance Lines, Update Cascade Answers |
 | Contract | Get Status |
 | File | Download (als Binary) |
